@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: set up Homebrew on PATH
+        run: |
+          if [ -x /opt/homebrew/bin/brew ]; then
+            eval "$(/opt/homebrew/bin/brew shellenv)"
+          elif [ -x /usr/local/bin/brew ]; then
+            eval "$(/usr/local/bin/brew shellenv)"
+          elif [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
+            eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          fi
+          echo "PATH=$PATH" >> "$GITHUB_ENV"
+
+      - name: mount tap and validate formulas
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+          NONINTERACTIVE: "1"
+        run: |
+          tap_dir="$(brew --repository)/Library/Taps/eulke/homebrew-tap"
+          rm -rf "$tap_dir"
+          mkdir -p "$(dirname "$tap_dir")"
+          ln -s "$PWD" "$tap_dir"
+
+          if brew commands --quiet | grep -qx trust; then
+            brew trust eulke/tap
+          fi
+
+          shopt -s nullglob
+          formulas=(Formula/*.rb)
+          if [ "${#formulas[@]}" -eq 0 ]; then
+            echo "no formulas to test"
+            exit 0
+          fi
+
+          for f in "${formulas[@]}"; do
+            name="$(basename "$f" .rb)"
+            echo "::group::style $name"
+            brew style --formula "eulke/tap/$name"
+            echo "::endgroup::"
+
+            echo "::group::audit $name"
+            brew audit --strict --formula "eulke/tap/$name"
+            echo "::endgroup::"
+
+            echo "::group::install $name"
+            brew install --verbose "eulke/tap/$name"
+            echo "::endgroup::"
+
+            echo "::group::test $name"
+            brew test --verbose "eulke/tap/$name"
+            echo "::endgroup::"
+          done
