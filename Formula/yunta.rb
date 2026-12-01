@@ -5,25 +5,25 @@ class Yunta < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/eulke/yunta/releases/download/v0.0.6/yunta-0.0.6-aarch64-apple-darwin.tar.gz"
-      sha256 "283c2e71bfdf279e51a78fd3cff8ed6c84ab73c88f40adac29ded243ea05e5a9"
+      url "https://github.com/eulke/yunta/releases/download/v0.0.7/yunta-0.0.7-aarch64-apple-darwin.tar.gz"
+      sha256 "4ffd710ebe06b55043998ca5ca38c22183ab7164f3a1a2bff1ff60d9f873b691"
     end
 
     on_intel do
-      url "https://github.com/eulke/yunta/releases/download/v0.0.6/yunta-0.0.6-x86_64-apple-darwin.tar.gz"
-      sha256 "5f521e4d97a42ed7bc2544c8d73359e6711583f2da76beb3a7bdb0ba73e06ff8"
+      url "https://github.com/eulke/yunta/releases/download/v0.0.7/yunta-0.0.7-x86_64-apple-darwin.tar.gz"
+      sha256 "4330d71bdcb45c37a9642a20e607d314343a6535f5c4c992a2adb5baf08c8a0d"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/eulke/yunta/releases/download/v0.0.6/yunta-0.0.6-aarch64-unknown-linux-musl.tar.gz"
-      sha256 "aead35ed02c71d10e89b436547ccc4900dbd2a0559643219b3906a4f110f9746"
+      url "https://github.com/eulke/yunta/releases/download/v0.0.7/yunta-0.0.7-aarch64-unknown-linux-musl.tar.gz"
+      sha256 "7b7cb797665822658fb08d4c2bf9062cd3c96d4146d791c7b7ac6d5f54685659"
     end
 
     on_intel do
-      url "https://github.com/eulke/yunta/releases/download/v0.0.6/yunta-0.0.6-x86_64-unknown-linux-musl.tar.gz"
-      sha256 "d605cc3a246567717d12bdc42b57afa0b2dea5239e7c63294e8833d68efba84c"
+      url "https://github.com/eulke/yunta/releases/download/v0.0.7/yunta-0.0.7-x86_64-unknown-linux-musl.tar.gz"
+      sha256 "8d755eed91593d16e9f8bc325c402405e19483f461b387aba803d17cbf84b04c"
     end
   end
 
